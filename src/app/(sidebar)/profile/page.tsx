@@ -1,19 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2 } from "lucide-react";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   Mail,
-  Phone,
-  MapPin,
   Calendar,
   BookOpen,
   Trophy,
@@ -25,70 +24,151 @@ import {
   Target,
 } from "lucide-react";
 
-const userProfile = {
-  name: "Priya Sharma",
-  email: "priya.sharma@example.com",
-  phone: "+91 98765 43210",
-  location: "Rajasthan, India",
-  joinDate: "2023-12-01",
-  bio: "Passionate learner from rural Rajasthan, pursuing education in Mathematics and Science through Saarthi-Learn platform.",
-  avatar: "#",
-  preferredLanguage: "Hindi",
-  education: "Class 10th Student",
-  interests: ["Mathematics", "Science", "Computer Skills"],
-};
+interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  image?: string;
+  role?: string;
+  language?: string;
+  createdAt: string;
+  emailVerified: boolean;
+}
 
-const learningStats = {
-  totalCourses: 6,
-  completedCourses: 3,
-  totalHours: 67,
-  certificates: 3,
-  currentStreak: 7,
-  longestStreak: 15,
-  averageScore: 87,
-  rank: 42,
-};
+interface LearningStats {
+  totalCourses: number;
+  completedCourses: number;
+  totalHours: number;
+  certificates: number;
+  currentStreak: number;
+  longestStreak: number;
+  averageScore: number;
+  rank: number;
+}
 
-const recentAchievements = [
-  {
-    title: "Math Master",
-    description: "Completed Mathematics Fundamentals with 95% score",
-    date: "2024-01-15",
-    icon: Trophy,
-  },
-  {
-    title: "Consistent Learner",
-    description: "Maintained 7-day learning streak",
-    date: "2024-01-14",
-    icon: Target,
-  },
-  {
-    title: "Certificate Collector",
-    description: "Earned 3rd course certificate",
-    date: "2024-01-12",
-    icon: Award,
-  },
-];
+interface Achievement {
+  title: string;
+  description: string;
+  date: string;
+  icon: string;
+}
+
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  Trophy,
+  Target,
+  Award,
+};
 
 export default function ProfilePage() {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [learningStats, setLearningStats] = useState<LearningStats | null>(
+    null
+  );
+  const [recentAchievements, setRecentAchievements] = useState<Achievement[]>(
+    []
+  );
+  const [isLoading, setIsLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState(userProfile);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formData, setFormData] = useState<Partial<UserProfile>>({
+    name: "",
+    image: "",
+    role: "",
+    language: "",
+  });
 
-  const handleSave = () => {
-    // Save profile data logic here
-    setIsEditing(false);
+  // Fetch user data and stats from API
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const [profileResponse, statsResponse] = await Promise.all([
+          fetch("/api/profile"),
+          fetch("/api/profile/stats"),
+        ]);
+
+        if (profileResponse.ok) {
+          const data = await profileResponse.json();
+          setUser(data.user);
+          setFormData({
+            name: data.user.name || "",
+            image: data.user.image || "",
+            role: data.user.role || "",
+            language: data.user.language || "English",
+          });
+        }
+
+        if (statsResponse.ok) {
+          const statsData = await statsResponse.json();
+          setLearningStats(statsData.stats);
+          setRecentAchievements(statsData.achievements);
+        }
+      } catch (error) {
+        console.error("Error fetching profile:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, []);
+
+  const handleSave = async () => {
+    setIsSaving(true);
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUser(data.user);
+        setIsEditing(false);
+      } else {
+        console.error("Failed to update profile");
+      }
+    } catch (error) {
+      console.error("Error updating profile:", error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
+  if (isLoading) {
+    return <PageLoader message="Loading your profile..." />;
+  }
+
+  if (!user || !learningStats) {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <Card className="p-6">
+          <p className="text-center text-gray-600">
+            Please log in to view your profile
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  const joinDate = new Date(user.createdAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
   return (
     <div className="space-y-6">
       {/* Header Section */}
       <div className="bg-gradient-to-r from-brand-1 to-brand-2 rounded-lg p-6 text-white">
-        <h1 className="text-3xl font-bold mb-2">My Profile</h1>
-        <p className="text-blue-100">
+        <h1 className="text-3xl font-bold mb-2 text-neutral-700">My Profile</h1>
+        <p className="text-cyan-500">
           Manage your account and learning preferences
         </p>
       </div>
@@ -108,12 +188,15 @@ export default function ProfilePage() {
               <CardHeader className="text-center">
                 <div className="relative mx-auto">
                   <Avatar className="h-24 w-24 mx-auto">
-                    <AvatarImage src={formData.avatar || "/placeholder.svg"} />
+                    <AvatarImage
+                      src={formData.image || user.image || undefined}
+                    />
                     <AvatarFallback className="bg-brand-1 text-white text-2xl">
-                      {formData.name
+                      {(formData.name || user.name || "U")
                         .split(" ")
-                        .map((n) => n[0])
-                        .join("")}
+                        .map((n: string) => n[0])
+                        .join("")
+                        .toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   {isEditing && (
@@ -125,30 +208,24 @@ export default function ProfilePage() {
                     </Button>
                   )}
                 </div>
-                <CardTitle className="mt-4">{formData.name}</CardTitle>
-                <p className="text-sm text-gray-600">{formData.education}</p>
+                <CardTitle className="mt-4">
+                  {formData.name || user.name}
+                </CardTitle>
+                <p className="text-sm text-gray-600">
+                  {formData.role || user.role || "Student"}
+                </p>
                 <Badge variant="outline" className="mt-2">
-                  {formData.preferredLanguage}
+                  {formData.language || user.language || "English"}
                 </Badge>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center space-x-3 text-sm">
                   <Mail className="h-4 w-4 text-gray-500" />
-                  <span>{formData.email}</span>
-                </div>
-                <div className="flex items-center space-x-3 text-sm">
-                  <Phone className="h-4 w-4 text-gray-500" />
-                  <span>{formData.phone}</span>
-                </div>
-                <div className="flex items-center space-x-3 text-sm">
-                  <MapPin className="h-4 w-4 text-gray-500" />
-                  <span>{formData.location}</span>
+                  <span className="truncate">{user.email}</span>
                 </div>
                 <div className="flex items-center space-x-3 text-sm">
                   <Calendar className="h-4 w-4 text-gray-500" />
-                  <span suppressHydrationWarning>
-                    Joined {new Date(formData.joinDate).toLocaleDateString()}
-                  </span>
+                  <span suppressHydrationWarning>Joined {joinDate}</span>
                 </div>
               </CardContent>
             </Card>
@@ -160,9 +237,15 @@ export default function ProfilePage() {
                 <Button
                   variant={isEditing ? "default" : "outline"}
                   onClick={isEditing ? handleSave : () => setIsEditing(true)}
+                  disabled={isSaving}
                   className={isEditing ? "bg-brand-1 hover:bg-brand-2" : ""}
                 >
-                  {isEditing ? (
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Saving...
+                    </>
+                  ) : isEditing ? (
                     <>
                       <Save className="h-4 w-4 mr-2" />
                       Save Changes
@@ -193,84 +276,77 @@ export default function ProfilePage() {
                     <Input
                       id="email"
                       type="email"
-                      value={formData.email}
-                      onChange={(e) =>
-                        handleInputChange("email", e.target.value)
-                      }
-                      disabled={!isEditing}
+                      value={user.email}
+                      disabled
+                      className="bg-gray-50"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
+                    <Label htmlFor="role">Role</Label>
                     <Input
-                      id="phone"
-                      value={formData.phone}
+                      id="role"
+                      value={formData.role}
                       onChange={(e) =>
-                        handleInputChange("phone", e.target.value)
+                        handleInputChange("role", e.target.value)
                       }
                       disabled={!isEditing}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="location">Location</Label>
-                    <Input
-                      id="location"
-                      value={formData.location}
-                      onChange={(e) =>
-                        handleInputChange("location", e.target.value)
-                      }
-                      disabled={!isEditing}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="education">Education Level</Label>
-                    <Input
-                      id="education"
-                      value={formData.education}
-                      onChange={(e) =>
-                        handleInputChange("education", e.target.value)
-                      }
-                      disabled={!isEditing}
+                      placeholder="e.g., Student, Teacher, etc."
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="language">Preferred Language</Label>
-                    <select
+                    <Input
                       id="language"
-                      value={formData.preferredLanguage}
+                      value={formData.language}
                       onChange={(e) =>
-                        handleInputChange("preferredLanguage", e.target.value)
+                        handleInputChange("language", e.target.value)
                       }
                       disabled={!isEditing}
-                      className="w-full p-2 border rounded-md"
-                    >
-                      <option value="Hindi">हिंदी</option>
-                      <option value="English">English</option>
-                      <option value="Bengali">বাংলা</option>
-                      <option value="Tamil">தமிழ்</option>
-                    </select>
+                      placeholder="e.g., English, Hindi, etc."
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="image">Profile Image URL</Label>
+                    <Input
+                      id="image"
+                      value={formData.image}
+                      onChange={(e) =>
+                        handleInputChange("image", e.target.value)
+                      }
+                      disabled={!isEditing}
+                      placeholder="Enter image URL"
+                    />
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="bio">About Me</Label>
-                  <Textarea
-                    id="bio"
-                    value={formData.bio}
-                    onChange={(e) => handleInputChange("bio", e.target.value)}
-                    disabled={!isEditing}
-                    rows={4}
-                  />
-                </div>
+                <Separator />
 
                 <div className="space-y-2">
-                  <Label>Interests</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {formData.interests.map((interest, index) => (
-                      <Badge key={index} variant="secondary">
-                        {interest}
-                      </Badge>
-                    ))}
+                  <Label>Account Information</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600">
+                    <div>
+                      <span className="font-medium">User ID:</span>
+                      <p className="mt-1 font-mono text-xs bg-gray-50 p-2 rounded">
+                        {user.id}
+                      </p>
+                    </div>
+                    <div>
+                      <span className="font-medium">Email Verified:</span>
+                      <p className="mt-1">
+                        {user.emailVerified ? (
+                          <Badge className="bg-green-100 text-green-800">
+                            Verified
+                          </Badge>
+                        ) : (
+                          <Badge
+                            variant="outline"
+                            className="text-orange-600 border-orange-600"
+                          >
+                            Not Verified
+                          </Badge>
+                        )}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </CardContent>
@@ -380,26 +456,29 @@ export default function ProfilePage() {
         {/* Achievements Tab */}
         <TabsContent value="achievements" className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {recentAchievements.map((achievement, index) => (
-              <Card key={index} className="p-6">
-                <div className="flex items-start space-x-4">
-                  <div className="p-3 rounded-full bg-yellow-100 text-yellow-600">
-                    <achievement.icon className="h-6 w-6" />
+            {recentAchievements.map((achievement, index) => {
+              const Icon = iconMap[achievement.icon] || Trophy;
+              return (
+                <Card key={index} className="p-6">
+                  <div className="flex items-start space-x-4">
+                    <div className="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="font-semibold text-gray-900">
+                        {achievement.title}
+                      </h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {achievement.description}
+                      </p>
+                      <p className="text-xs text-gray-500 mt-2">
+                        {new Date(achievement.date).toLocaleDateString()}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">
-                      {achievement.title}
-                    </h3>
-                    <p className="text-sm text-gray-600 mt-1">
-                      {achievement.description}
-                    </p>
-                    <p className="text-xs text-gray-500 mt-2">
-                      {new Date(achievement.date).toLocaleDateString()}
-                    </p>
-                  </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
 
           <Card>
@@ -412,12 +491,21 @@ export default function ProfilePage() {
                   <span className="text-sm font-medium">
                     Course Completion Master
                   </span>
-                  <span className="text-sm text-gray-500">3/5 courses</span>
+                  <span className="text-sm text-gray-500">
+                    {learningStats.completedCourses}/
+                    {learningStats.totalCourses} courses
+                  </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
                     className="bg-brand-1 h-2 rounded-full"
-                    style={{ width: "60%" }}
+                    style={{
+                      width: `${
+                        (learningStats.completedCourses /
+                          learningStats.totalCourses) *
+                        100
+                      }%`,
+                    }}
                   ></div>
                 </div>
               </div>
@@ -427,12 +515,19 @@ export default function ProfilePage() {
                   <span className="text-sm font-medium">
                     Study Time Champion
                   </span>
-                  <span className="text-sm text-gray-500">67/100 hours</span>
+                  <span className="text-sm text-gray-500">
+                    {learningStats.totalHours}/100 hours
+                  </span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
                     className="bg-brand-2 h-2 rounded-full"
-                    style={{ width: "67%" }}
+                    style={{
+                      width: `${Math.min(
+                        (learningStats.totalHours / 100) * 100,
+                        100
+                      )}%`,
+                    }}
                   ></div>
                 </div>
               </div>

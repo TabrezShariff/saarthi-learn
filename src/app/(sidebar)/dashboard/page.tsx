@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
+import { PageLoader } from "@/components/ui/page-loader";
 import Link from "next/link";
 
 // Define types for dashboard data
@@ -51,7 +52,7 @@ interface DashboardData {
 }
 
 export default function HomePage() {
- // Use Better Auth's getSession method with useState
+  // Use Better Auth's getSession method with useState
   interface SessionUser {
     name?: string;
     email?: string;
@@ -65,8 +66,10 @@ export default function HomePage() {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionLoading, setSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<unknown>(null);
-  
-  const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
+
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -165,14 +168,11 @@ export default function HomePage() {
   // Loading state - show while session or data is loading
   if (sessionLoading || loading) {
     return (
-      <div className="flex items-center justify-center h-96">
-        <div className="text-center">
-          <div className="animate-spin h-8 w-8 border-4 border-brand-1 rounded-full border-t-transparent mx-auto"></div>
-          <p className="mt-4 text-muted-foreground">
-            {sessionLoading ? "Authenticating..." : "Loading your dashboard..."}
-          </p>
-        </div>
-      </div>
+      <PageLoader
+        message={
+          sessionLoading ? "Authenticating..." : "Loading your dashboard..."
+        }
+      />
     );
   }
 
@@ -370,8 +370,8 @@ export default function HomePage() {
                     <BookOpen className="h-8 w-8 text-brand-1" />
                   </div>
                   <p className="text-neutral-700 font-medium mb-1">
-                    {isAuthenticated 
-                      ? "No courses in progress" 
+                    {isAuthenticated
+                      ? "No courses in progress"
                       : "Sign in to track your progress"}
                   </p>
                   <p className="text-muted-foreground mb-4">
@@ -434,8 +434,8 @@ export default function HomePage() {
               ) : (
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
                   <p className="text-sm text-muted-foreground">
-                    {isAuthenticated 
-                      ? "No recommendations available yet" 
+                    {isAuthenticated
+                      ? "No recommendations available yet"
                       : "Sign in to get personalized recommendations"}
                   </p>
                 </div>
@@ -458,7 +458,9 @@ export default function HomePage() {
                       <Award className="h-5 w-5 text-brand-1" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-medium">{achievement.title}</h4>
+                      <h4 className="text-sm font-medium">
+                        {achievement.title}
+                      </h4>
                       <p className="text-xs text-muted-foreground line-clamp-1">
                         {achievement.description}
                       </p>
@@ -468,8 +470,8 @@ export default function HomePage() {
               ) : (
                 <div className="text-center p-4 bg-gray-50 rounded-lg">
                   <p className="text-sm text-muted-foreground">
-                    {isAuthenticated 
-                      ? "No achievements yet" 
+                    {isAuthenticated
+                      ? "No achievements yet"
                       : "Sign in to track achievements"}
                   </p>
                 </div>
@@ -494,7 +496,9 @@ export default function HomePage() {
                       <Calendar className="h-5 w-5 text-brand-1" />
                     </div>
                     <div>
-                      <h4 className="font-medium text-sm">Live Q&A: Mathematics</h4>
+                      <h4 className="font-medium text-sm">
+                        Live Q&A: Mathematics
+                      </h4>
                       <p className="text-xs text-muted-foreground mt-1">
                         Tomorrow, 3:00 PM
                       </p>
@@ -510,7 +514,9 @@ export default function HomePage() {
                       <Calendar className="h-5 w-5 text-brand-1" />
                     </div>
                     <div>
-                      <h4 className="font-medium text-sm">Science Group Study</h4>
+                      <h4 className="font-medium text-sm">
+                        Science Group Study
+                      </h4>
                       <p className="text-xs text-muted-foreground mt-1">
                         Friday, 5:30 PM
                       </p>
@@ -559,7 +565,7 @@ export default function HomePage() {
               </span>
             </div>
             <div className="text-xs text-brand-1/80 font-medium">
-              {isAuthenticated 
+              {isAuthenticated
                 ? "Study every day to maintain your streak and earn rewards!"
                 : "Sign in to start tracking your learning streak!"}
             </div>

@@ -42,8 +42,8 @@ export default function SettingsPage() {
     <div className="space-y-6">
       {/* Header Section */}
       <div className="bg-gradient-to-r from-brand-1 to-brand-2 rounded-lg p-6 text-white">
-        <h1 className="text-3xl font-bold mb-2">Settings</h1>
-        <p className="text-blue-100">Customize your learning experience</p>
+        <h1 className="text-3xl font-bold mb-2 text-neutral-700">Settings</h1>
+        <p className="text-cyan-500">Customize your learning experience</p>
       </div>
 
       <Tabs defaultValue="general" className="space-y-6">

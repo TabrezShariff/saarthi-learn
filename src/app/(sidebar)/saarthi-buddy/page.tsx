@@ -162,7 +162,7 @@ export default function SaarthiBuddyPage() {
           />
         </div>
         {/* Main Chat Container - Purple header spans top-right corner */}
-        <div className="flex-1 h-full flex flex-col overflow-hidden rounded-tr-[2rem] bg-indigo-500">
+        <div className="flex-1 h-full flex flex-col overflow-hidden rounded-tr-[1rem] bg-gradient-to-br from-[#f6f7fb] to-[#e9eaf3]">
           {/* Chat Area with Unified Purple Header */}
           <ChatArea 
             messages={messages} 

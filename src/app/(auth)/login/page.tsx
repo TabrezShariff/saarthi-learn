@@ -1,27 +1,35 @@
-"use client"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Separator } from "@/components/ui/separator"
-import { authClient } from "@/lib/auth-client"
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
-  const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    setError(null)
-    setIsSubmitting(true)
-    const email = String(formData.get("email") || "").trim()
-    const password = String(formData.get("password") || "")
-    const rememberMe = String(formData.get("remember") || "") === "on"
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setError(null);
+    setIsSubmitting(true);
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+    const rememberMe = String(formData.get("remember") || "") === "on";
 
     const { error } = await authClient.signIn.email(
       { email, password, callbackURL: "/dashboard", rememberMe },
@@ -29,24 +37,39 @@ export default function LoginPage() {
         onError: (ctx) => setError(ctx.error.message),
         onSuccess: () => router.push("/dashboard"),
       }
-    )
+    );
 
-    if (error) setError(String(error.message))
-    setIsSubmitting(false)
+    if (error) setError(String(error.message));
+    setIsSubmitting(false);
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-brand-1 via-brand-2 to-brand-3 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-neutral-700">Welcome Back!</h1>
-          <p className="text-brand-1">Sign in to continue your learning journey</p>
+        <div className="bg-white/80 backdrop-blur-sm rounded-t-2xl p-6 shadow-lg">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <div className="w-12 h-12 flex items-center justify-center">
+              <Image
+                src="/logo.jpg"
+                alt="Saarthi-Learn"
+                className="object-cover rounded-full w-full h-full"
+                width={48}
+                height={48}
+              />
+            </div>
+            <h1 className="text-3xl font-bold text-brand-5">Saarthi-Learn</h1>
+          </div>
+          <p className="text-sm text-gray-600 text-center">
+            AI Powered Learning
+          </p>
         </div>
 
-        <Card className="shadow-2xl border-0">
+        <Card className="shadow-2xl border-0 rounded-t-none">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center text-brand-5">Sign In</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center text-brand-5">
+              Sign In
+            </CardTitle>
             <CardDescription className="text-center text-muted-foreground">
               Enter your credentials to access your account
             </CardDescription>
@@ -87,11 +110,17 @@ export default function LoginPage() {
                     type="checkbox"
                     className="rounded border-brand-2/20 text-brand-1 focus:ring-brand-1"
                   />
-                  <Label htmlFor="remember" className="text-sm text-muted-foreground">
+                  <Label
+                    htmlFor="remember"
+                    className="text-sm text-muted-foreground"
+                  >
                     Remember me
                   </Label>
                 </div>
-                <Link href="/forgot-password" className="text-sm text-brand-1 hover:text-brand-2 font-medium">
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-brand-1 hover:text-brand-2 font-medium"
+                >
                   Forgot password?
                 </Link>
               </div>
@@ -100,10 +129,19 @@ export default function LoginPage() {
                 className="w-full bg-brand-1 hover:bg-brand-2 text-white font-semibold"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Signing In..." : "Sign In"}
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Signing In...
+                  </>
+                ) : (
+                  "Sign In"
+                )}
               </Button>
               {error && (
-                <p className="text-sm text-red-600" role="alert">{error}</p>
+                <p className="text-sm text-red-600" role="alert">
+                  {error}
+                </p>
               )}
             </form>
 
@@ -112,13 +150,20 @@ export default function LoginPage() {
                 <Separator className="w-full" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
               </div>
             </div>
 
             <Button
               type="button"
-              onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })}
+              onClick={() =>
+                authClient.signIn.social({
+                  provider: "google",
+                  callbackURL: "/dashboard",
+                })
+              }
               variant="outline"
               className="w-full border-brand-2/20 hover:bg-brand-1/5 hover:border-brand-1 bg-transparent"
             >
@@ -145,7 +190,10 @@ export default function LoginPage() {
 
             <div className="text-center text-sm text-muted-foreground">
               Do not have an account?{" "}
-              <Link href="/signup" className="text-brand-1 hover:text-brand-2 font-medium">
+              <Link
+                href="/signup"
+                className="text-brand-1 hover:text-brand-2 font-medium"
+              >
                 Sign up here
               </Link>
             </div>
@@ -154,15 +202,21 @@ export default function LoginPage() {
 
         <div className="text-center mt-6 text-white/60 text-xs">
           By signing in, you agree to our{" "}
-          <Link href="/terms" className="text-white hover:text-white/80 underline">
+          <Link
+            href="/terms"
+            className="text-white hover:text-white/80 underline"
+          >
             Terms of Service
           </Link>{" "}
           and{" "}
-          <Link href="/privacy" className="text-white hover:text-white/80 underline">
+          <Link
+            href="/privacy"
+            className="text-white hover:text-white/80 underline"
+          >
             Privacy Policy
           </Link>
         </div>
       </div>
     </div>
-  )
+  );
 }

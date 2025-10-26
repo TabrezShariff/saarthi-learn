@@ -7,8 +7,8 @@ import {
   Play,
   Volume2,
   FileText,
-  Loader2,
 } from "lucide-react";
+import { InlineLoader } from "@/components/ui/page-loader";
 
 export default function SaarthiNotesPage() {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
@@ -382,12 +382,7 @@ export default function SaarthiNotesPage() {
                   </div>
                 </div>
 
-                {isUploading && (
-                  <div className="flex items-center text-blue-600">
-                    <Loader2 className="animate-spin mr-2 h-4 w-4" />
-                    Uploading video...
-                  </div>
-                )}
+                {isUploading && <InlineLoader message="Uploading video..." />}
 
                 {isTranscribing && (
                   <div className="space-y-2">
@@ -452,12 +447,13 @@ export default function SaarthiNotesPage() {
               <div className="space-y-4">
                 {(isUploading || isTranscribing) && (
                   <div className="text-center py-12">
-                    <Loader2 className="animate-spin h-8 w-8 text-blue-600 mx-auto mb-4" />
-                    <p className="text-gray-600">
-                      {isUploading
-                        ? "Uploading video..."
-                        : "Generating transcript..."}
-                    </p>
+                    <InlineLoader
+                      message={
+                        isUploading
+                          ? "Uploading video..."
+                          : "Generating transcript..."
+                      }
+                    />
                   </div>
                 )}
 

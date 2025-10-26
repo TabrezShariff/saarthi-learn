@@ -1,17 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   Home,
   BookOpen,
   MessageCircle,
-  GraduationCap,
   User,
   SettingsIcon,
-  FileText
+  FileText,
+  LogOut,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import {
   Sidebar,
@@ -31,6 +31,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
+import { signOut } from "@/lib/auth-client";
+
+interface UserData {
+  id: string;
+  name: string;
+  email: string;
+  image?: string;
+}
 
 const navigation = [
   {
@@ -48,11 +56,11 @@ const navigation = [
     href: "/saarthi-buddy",
     icon: MessageCircle,
   },
-  {
-    name: "My Learning",
-    href: "/my-learning",
-    icon: GraduationCap,
-  },
+  // {
+  //   name: "My Learning",
+  //   href: "/my-learning",
+  //   icon: GraduationCap,
+  // },
   {
     name: "Saarthi-Notes",
     href: "/saarthi-notes",
@@ -62,6 +70,50 @@ const navigation = [
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<UserData | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch user session data
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch("/api/profile");
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.user);
+        }
+      } catch (error) {
+        console.error("Error fetching user:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+      // Fallback: redirect anyway
+      router.push("/");
+    }
+  };
+
+  // Get user initials for avatar
+  const getUserInitials = () => {
+    if (!user?.name) return "S";
+    return user.name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2);
+  };
 
   return (
     <Sidebar className="bg-brand-5 border-r border-brand-4">
@@ -112,14 +164,25 @@ export function AppSidebar() {
           <DropdownMenuTrigger asChild>
             <button className="flex items-center space-x-3 w-full p-3 rounded-lg hover:bg-brand-4 text-gray-300 hover:text-white">
               <Avatar className="h-8 w-8">
-                <AvatarImage src="#" />
+                <AvatarImage src={user?.image} alt={user?.name || "Student"} />
                 <AvatarFallback className="bg-brand-1 text-white">
-                  ST
+                  {getUserInitials()}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium">Priya Sharma</p>
-                <p className="text-xs text-gray-400">student@example.com</p>
+                <p className="text-sm font-medium">
+                  {isLoading ? (
+                    <span className="flex items-center gap-2">
+                      <span className="inline-block h-2 w-2 bg-cyan-500 rounded-full animate-pulse"></span>
+                      Loading...
+                    </span>
+                  ) : (
+                    user?.name || "Student"
+                  )}
+                </p>
+                <p className="text-xs text-gray-400">
+                  {isLoading ? "" : user?.email || "guest@example.com"}
+                </p>
               </div>
             </button>
           </DropdownMenuTrigger>
@@ -137,7 +200,13 @@ export function AppSidebar() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={handleLogout}
+              className="cursor-pointer text-red-600"
+            >
+              <LogOut className="mr-2 h-4 w-4" />
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>

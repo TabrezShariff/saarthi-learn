@@ -11,10 +11,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Search, BookOpen, AlertCircle, Loader2 } from "lucide-react";
+import { Search, BookOpen, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CourseCard } from "@/components/ui/course-card";
 import { authClient } from "@/lib/auth-client";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   playlistToCourse,
   searchPlaylists,
@@ -347,14 +348,7 @@ export default function CoursesPage() {
         </div>
 
         {/* Loading State */}
-        {isLoading && (
-          <div className="flex flex-col items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 text-blue-600 animate-spin mb-4" />
-            <p className="text-lg font-medium text-gray-700">
-              Loading courses...
-            </p>
-          </div>
-        )}
+        {isLoading && <PageLoader message="Loading courses..." />}
 
         {/* Error State */}
         {error && !isLoading && (

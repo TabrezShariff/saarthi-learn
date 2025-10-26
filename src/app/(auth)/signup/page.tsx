@@ -1,45 +1,59 @@
-"use client"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Separator } from "@/components/ui/separator"
-import { authClient } from "@/lib/auth-client"
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth-client";
+import Image from "next/image";
+import { Loader2 } from "lucide-react";
 
 export default function SignUpPage() {
-  const router = useRouter()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [role, setRole] = useState<string>("")
-  const [language, setLanguage] = useState<string>("")
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [role, setRole] = useState<string>("");
+  const [language, setLanguage] = useState<string>("");
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    setError(null)
-    setIsSubmitting(true)
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    setError(null);
+    setIsSubmitting(true);
 
-    const firstName = String(formData.get("firstName") || "").trim()
-    const lastName = String(formData.get("lastName") || "").trim()
-    const name = [firstName, lastName].filter(Boolean).join(" ")
-    const email = String(formData.get("email") || "").trim()
-    const password = String(formData.get("password") || "")
-    const confirmPassword = String(formData.get("confirmPassword") || "")
+    const firstName = String(formData.get("firstName") || "").trim();
+    const lastName = String(formData.get("lastName") || "").trim();
+    const name = [firstName, lastName].filter(Boolean).join(" ");
+    const email = String(formData.get("email") || "").trim();
+    const password = String(formData.get("password") || "");
+    const confirmPassword = String(formData.get("confirmPassword") || "");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match")
-      setIsSubmitting(false)
-      return
+      setError("Passwords do not match");
+      setIsSubmitting(false);
+      return;
     }
 
     if (!role || !language) {
-      setError("Please select your role and preferred language")
-      setIsSubmitting(false)
-      return
+      setError("Please select your role and preferred language");
+      setIsSubmitting(false);
+      return;
     }
 
     const { error } = await authClient.signUp.email(
@@ -52,28 +66,43 @@ export default function SignUpPage() {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ role, language }),
-          })
-          router.push("/dashboard")
+          });
+          router.push("/dashboard");
         },
       }
-    )
+    );
 
-    if (error) setError(String(error.message))
-    setIsSubmitting(false)
+    if (error) setError(String(error.message));
+    setIsSubmitting(false);
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-brand-1 via-brand-2 to-brand-3 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         {/* Logo Section */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-neutral-700">Join Saarthi-Learn</h1>
-          <p className="text-brand-1">Create your account and start learning today</p>
+        <div className="bg-white/80 backdrop-blur-sm rounded-t-2xl p-6 shadow-lg">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <div className="w-12 h-12 flex items-center justify-center">
+              <Image
+                src="/logo.jpg"
+                alt="Saarthi-Learn"
+                className="object-cover rounded-full w-full h-full"
+                width={48}
+                height={48}
+              />
+            </div>
+            <h1 className="text-3xl font-bold text-brand-5">Saarthi-Learn</h1>
+          </div>
+          <p className="text-sm text-gray-600 text-center">
+            AI Powered Learning
+          </p>
         </div>
 
-        <Card className="shadow-2xl border-0">
+        <Card className="shadow-2xl border-0 rounded-t-none">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl font-bold text-center text-brand-5">Create Account</CardTitle>
+            <CardTitle className="text-2xl font-bold text-center text-brand-5">
+              Create Account
+            </CardTitle>
             <CardDescription className="text-center text-muted-foreground">
               Fill in your details to get started
             </CardDescription>
@@ -82,7 +111,10 @@ export default function SignUpPage() {
             <form className="space-y-4" onSubmit={onSubmit}>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-brand-5 font-medium">
+                  <Label
+                    htmlFor="firstName"
+                    className="text-brand-5 font-medium"
+                  >
                     First Name
                   </Label>
                   <Input
@@ -95,7 +127,10 @@ export default function SignUpPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-brand-5 font-medium">
+                  <Label
+                    htmlFor="lastName"
+                    className="text-brand-5 font-medium"
+                  >
                     Last Name
                   </Label>
                   <Input
@@ -129,7 +164,10 @@ export default function SignUpPage() {
                   I am a
                 </Label>
                 <Select value={role} onValueChange={setRole}>
-                  <SelectTrigger id="role" className="border-brand-2/20 focus:border-brand-1 focus:ring-brand-1">
+                  <SelectTrigger
+                    id="role"
+                    className="border-brand-2/20 focus:border-brand-1 focus:ring-brand-1"
+                  >
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
                   <SelectContent>
@@ -145,7 +183,10 @@ export default function SignUpPage() {
                   Preferred Language
                 </Label>
                 <Select value={language} onValueChange={setLanguage}>
-                  <SelectTrigger id="language" className="border-brand-2/20 focus:border-brand-1 focus:ring-brand-1">
+                  <SelectTrigger
+                    id="language"
+                    className="border-brand-2/20 focus:border-brand-1 focus:ring-brand-1"
+                  >
                     <SelectValue placeholder="Select your language" />
                   </SelectTrigger>
                   <SelectContent>
@@ -157,12 +198,13 @@ export default function SignUpPage() {
                     <SelectItem value="marathi">मराठी (Marathi)</SelectItem>
                     <SelectItem value="gujarati">ગુજરાતી (Gujarati)</SelectItem>
                     <SelectItem value="kannada">ಕನ್ನಡ (Kannada)</SelectItem>
-                    <SelectItem value="malayalam">മലയാളം (Malayalam)</SelectItem>
+                    <SelectItem value="malayalam">
+                      മലയാളം (Malayalam)
+                    </SelectItem>
                     <SelectItem value="punjabi">ਪੰਜਾਬੀ (Punjabi)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-
 
               <div className="space-y-2">
                 <Label htmlFor="password" className="text-brand-5 font-medium">
@@ -179,7 +221,10 @@ export default function SignUpPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword" className="text-brand-5 font-medium">
+                <Label
+                  htmlFor="confirmPassword"
+                  className="text-brand-5 font-medium"
+                >
                   Confirm Password
                 </Label>
                 <Input
@@ -199,13 +244,22 @@ export default function SignUpPage() {
                   className="rounded border-brand-2/20 text-brand-1 focus:ring-brand-1"
                   required
                 />
-                <Label htmlFor="terms" className="text-sm text-muted-foreground">
+                <Label
+                  htmlFor="terms"
+                  className="text-sm text-muted-foreground"
+                >
                   I agree to the{" "}
-                  <Link href="/terms" className="text-brand-1 hover:text-brand-2 font-medium">
+                  <Link
+                    href="/terms"
+                    className="text-brand-1 hover:text-brand-2 font-medium"
+                  >
                     Terms of Service
                   </Link>{" "}
                   and{" "}
-                  <Link href="/privacy" className="text-brand-1 hover:text-brand-2 font-medium">
+                  <Link
+                    href="/privacy"
+                    className="text-brand-1 hover:text-brand-2 font-medium"
+                  >
                     Privacy Policy
                   </Link>
                 </Label>
@@ -216,10 +270,19 @@ export default function SignUpPage() {
                 className="w-full bg-brand-1 hover:bg-brand-2 text-white font-semibold"
                 disabled={isSubmitting}
               >
-                {isSubmitting ? "Creating Account..." : "Create Account"}
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
               </Button>
               {error && (
-                <p className="text-sm text-red-600" role="alert">{error}</p>
+                <p className="text-sm text-red-600" role="alert">
+                  {error}
+                </p>
               )}
             </form>
 
@@ -228,13 +291,20 @@ export default function SignUpPage() {
                 <Separator className="w-full" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or continue with
+                </span>
               </div>
             </div>
 
             <Button
               type="button"
-              onClick={() => authClient.signIn.social({ provider: "google", callbackURL: "/dashboard" })}
+              onClick={() =>
+                authClient.signIn.social({
+                  provider: "google",
+                  callbackURL: "/dashboard",
+                })
+              }
               variant="outline"
               className="w-full border-brand-2/20 hover:bg-brand-1/5 hover:border-brand-1 bg-transparent"
             >
@@ -261,7 +331,10 @@ export default function SignUpPage() {
 
             <div className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}
-              <Link href="/login" className="text-brand-1 hover:text-brand-2 font-medium">
+              <Link
+                href="/login"
+                className="text-brand-1 hover:text-brand-2 font-medium"
+              >
                 Sign in here
               </Link>
             </div>
@@ -269,5 +342,5 @@ export default function SignUpPage() {
         </Card>
       </div>
     </div>
-  )
+  );
 }

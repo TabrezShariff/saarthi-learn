@@ -2,10 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CourseViewer } from "@/components/ui/course-viewer";
 import { authClient } from "@/lib/auth-client";
+import { PageLoader } from "@/components/ui/page-loader";
 
 interface CourseVideo {
   id: string;
@@ -163,14 +164,7 @@ export default function CourseViewerPage() {
 
   // Loading state
   if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
-        <Loader2 className="h-12 w-12 text-primary animate-spin mb-4" />
-        <p className="text-lg font-medium text-muted-foreground">
-          Loading course...
-        </p>
-      </div>
-    );
+    return <PageLoader message="Loading course..." />;
   }
 
   // Error state
