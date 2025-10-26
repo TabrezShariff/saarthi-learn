@@ -240,7 +240,7 @@ const config = {
       "value": "prisma-client-js"
     },
     "output": {
-      "value": "E:\\Major_Project\\saarthi-learn\\generated\\prisma",
+      "value": "E:\\Saarthi\\saarthi-learn\\generated\\prisma",
       "fromEnvVar": null
     },
     "config": {
@@ -254,7 +254,7 @@ const config = {
       }
     ],
     "previewFeatures": [],
-    "sourceFilePath": "E:\\Major_Project\\saarthi-learn\\prisma\\schema.prisma",
+    "sourceFilePath": "E:\\Saarthi\\saarthi-learn\\prisma\\schema.prisma",
     "isCustomOutput": true
   },
   "relativeEnvPaths": {
