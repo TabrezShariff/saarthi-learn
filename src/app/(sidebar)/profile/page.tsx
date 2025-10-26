@@ -1,16 +1,29 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
-import { Separator } from "@/components/ui/separator"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Mail, Phone, MapPin, Calendar, BookOpen, Trophy, Clock, Edit, Camera, Save, Award, Target } from "lucide-react"
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Calendar,
+  BookOpen,
+  Trophy,
+  Clock,
+  Edit,
+  Camera,
+  Save,
+  Award,
+  Target,
+} from "lucide-react";
 
 const userProfile = {
   name: "Priya Sharma",
@@ -23,7 +36,7 @@ const userProfile = {
   preferredLanguage: "Hindi",
   education: "Class 10th Student",
   interests: ["Mathematics", "Science", "Computer Skills"],
-}
+};
 
 const learningStats = {
   totalCourses: 6,
@@ -34,7 +47,7 @@ const learningStats = {
   longestStreak: 15,
   averageScore: 87,
   rank: 42,
-}
+};
 
 const recentAchievements = [
   {
@@ -55,27 +68,29 @@ const recentAchievements = [
     date: "2024-01-12",
     icon: Award,
   },
-]
+];
 
 export default function ProfilePage() {
-  const [isEditing, setIsEditing] = useState(false)
-  const [formData, setFormData] = useState(userProfile)
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState(userProfile);
 
   const handleSave = () => {
     // Save profile data logic here
-    setIsEditing(false)
-  }
+    setIsEditing(false);
+  };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-  }
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
 
   return (
     <div className="space-y-6">
       {/* Header Section */}
       <div className="bg-gradient-to-r from-brand-1 to-brand-2 rounded-lg p-6 text-white">
         <h1 className="text-3xl font-bold mb-2">My Profile</h1>
-        <p className="text-blue-100">Manage your account and learning preferences</p>
+        <p className="text-blue-100">
+          Manage your account and learning preferences
+        </p>
       </div>
 
       <Tabs defaultValue="profile" className="space-y-6">
@@ -131,7 +146,9 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center space-x-3 text-sm">
                   <Calendar className="h-4 w-4 text-gray-500" />
-                  <span>Joined {new Date(formData.joinDate).toLocaleDateString()}</span>
+                  <span suppressHydrationWarning>
+                    Joined {new Date(formData.joinDate).toLocaleDateString()}
+                  </span>
                 </div>
               </CardContent>
             </Card>
@@ -165,7 +182,9 @@ export default function ProfilePage() {
                     <Input
                       id="name"
                       value={formData.name}
-                      onChange={(e) => handleInputChange("name", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("name", e.target.value)
+                      }
                       disabled={!isEditing}
                     />
                   </div>
@@ -175,7 +194,9 @@ export default function ProfilePage() {
                       id="email"
                       type="email"
                       value={formData.email}
-                      onChange={(e) => handleInputChange("email", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("email", e.target.value)
+                      }
                       disabled={!isEditing}
                     />
                   </div>
@@ -184,7 +205,9 @@ export default function ProfilePage() {
                     <Input
                       id="phone"
                       value={formData.phone}
-                      onChange={(e) => handleInputChange("phone", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("phone", e.target.value)
+                      }
                       disabled={!isEditing}
                     />
                   </div>
@@ -193,7 +216,9 @@ export default function ProfilePage() {
                     <Input
                       id="location"
                       value={formData.location}
-                      onChange={(e) => handleInputChange("location", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("location", e.target.value)
+                      }
                       disabled={!isEditing}
                     />
                   </div>
@@ -202,7 +227,9 @@ export default function ProfilePage() {
                     <Input
                       id="education"
                       value={formData.education}
-                      onChange={(e) => handleInputChange("education", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("education", e.target.value)
+                      }
                       disabled={!isEditing}
                     />
                   </div>
@@ -211,7 +238,9 @@ export default function ProfilePage() {
                     <select
                       id="language"
                       value={formData.preferredLanguage}
-                      onChange={(e) => handleInputChange("preferredLanguage", e.target.value)}
+                      onChange={(e) =>
+                        handleInputChange("preferredLanguage", e.target.value)
+                      }
                       disabled={!isEditing}
                       className="w-full p-2 border rounded-md"
                     >
@@ -254,45 +283,67 @@ export default function ProfilePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Courses</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Total Courses
+                </CardTitle>
                 <BookOpen className="h-4 w-4 text-brand-1" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-brand-1">{learningStats.totalCourses}</div>
-                <p className="text-xs text-muted-foreground">{learningStats.completedCourses} completed</p>
+                <div className="text-2xl font-bold text-brand-1">
+                  {learningStats.totalCourses}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {learningStats.completedCourses} completed
+                </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Study Time</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Study Time
+                </CardTitle>
                 <Clock className="h-4 w-4 text-brand-2" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-brand-2">{learningStats.totalHours}h</div>
-                <p className="text-xs text-muted-foreground">Total learning time</p>
+                <div className="text-2xl font-bold text-brand-2">
+                  {learningStats.totalHours}h
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Total learning time
+                </p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Current Streak</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Current Streak
+                </CardTitle>
                 <Target className="h-4 w-4 text-brand-3" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-brand-3">{learningStats.currentStreak}</div>
+                <div className="text-2xl font-bold text-brand-3">
+                  {learningStats.currentStreak}
+                </div>
                 <p className="text-xs text-muted-foreground">days in a row</p>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Average Score</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Average Score
+                </CardTitle>
                 <Trophy className="h-4 w-4 text-yellow-600" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-yellow-600">{learningStats.averageScore}%</div>
-                <p className="text-xs text-muted-foreground">Rank #{learningStats.rank}</p>
+                <div className="text-2xl font-bold text-yellow-600">
+                  {learningStats.averageScore}%
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Rank #{learningStats.rank}
+                </p>
               </CardContent>
             </Card>
           </div>
@@ -304,15 +355,21 @@ export default function ProfilePage() {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-brand-1 mb-2">{learningStats.certificates}</div>
+                  <div className="text-3xl font-bold text-brand-1 mb-2">
+                    {learningStats.certificates}
+                  </div>
                   <p className="text-sm text-gray-600">Certificates Earned</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-brand-2 mb-2">{learningStats.longestStreak}</div>
+                  <div className="text-3xl font-bold text-brand-2 mb-2">
+                    {learningStats.longestStreak}
+                  </div>
                   <p className="text-sm text-gray-600">Longest Streak (days)</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-brand-3 mb-2">#{learningStats.rank}</div>
+                  <div className="text-3xl font-bold text-brand-3 mb-2">
+                    #{learningStats.rank}
+                  </div>
                   <p className="text-sm text-gray-600">Current Rank</p>
                 </div>
               </div>
@@ -330,9 +387,15 @@ export default function ProfilePage() {
                     <achievement.icon className="h-6 w-6" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-semibold text-gray-900">{achievement.title}</h3>
-                    <p className="text-sm text-gray-600 mt-1">{achievement.description}</p>
-                    <p className="text-xs text-gray-500 mt-2">{new Date(achievement.date).toLocaleDateString()}</p>
+                    <h3 className="font-semibold text-gray-900">
+                      {achievement.title}
+                    </h3>
+                    <p className="text-sm text-gray-600 mt-1">
+                      {achievement.description}
+                    </p>
+                    <p className="text-xs text-gray-500 mt-2">
+                      {new Date(achievement.date).toLocaleDateString()}
+                    </p>
                   </div>
                 </div>
               </Card>
@@ -346,21 +409,31 @@ export default function ProfilePage() {
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Course Completion Master</span>
+                  <span className="text-sm font-medium">
+                    Course Completion Master
+                  </span>
                   <span className="text-sm text-gray-500">3/5 courses</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div className="bg-brand-1 h-2 rounded-full" style={{ width: "60%" }}></div>
+                  <div
+                    className="bg-brand-1 h-2 rounded-full"
+                    style={{ width: "60%" }}
+                  ></div>
                 </div>
               </div>
               <Separator className="my-4" />
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">Study Time Champion</span>
+                  <span className="text-sm font-medium">
+                    Study Time Champion
+                  </span>
                   <span className="text-sm text-gray-500">67/100 hours</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div className="bg-brand-2 h-2 rounded-full" style={{ width: "67%" }}></div>
+                  <div
+                    className="bg-brand-2 h-2 rounded-full"
+                    style={{ width: "67%" }}
+                  ></div>
                 </div>
               </div>
             </CardContent>
@@ -368,5 +441,5 @@ export default function ProfilePage() {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

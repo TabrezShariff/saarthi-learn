@@ -163,10 +163,74 @@ exports.Prisma.VerificationScalarFieldEnum = {
 
 exports.Prisma.LectureScalarFieldEnum = {
   id: 'id',
-  videoUrl: 'videoUrl',
   transcriptUrl: 'transcriptUrl',
+  summary: 'summary',
+  fileName: 'fileName',
+  fileSize: 'fileSize',
+  duration: 'duration',
+  language: 'language',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId'
+};
+
+exports.Prisma.CourseScalarFieldEnum = {
+  id: 'id',
+  youtubeId: 'youtubeId',
+  title: 'title',
+  description: 'description',
+  instructor: 'instructor',
+  imageUrl: 'imageUrl',
+  category: 'category',
+  language: 'language',
+  level: 'level',
+  totalVideos: 'totalVideos',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.VideoScalarFieldEnum = {
+  id: 'id',
+  youtubeId: 'youtubeId',
+  title: 'title',
+  description: 'description',
+  duration: 'duration',
+  position: 'position',
+  thumbnailUrl: 'thumbnailUrl',
+  courseId: 'courseId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EnrollmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  courseId: 'courseId',
+  enrollmentDate: 'enrollmentDate',
+  lastAccessDate: 'lastAccessDate',
+  progress: 'progress',
+  completed: 'completed',
+  certificateIssued: 'certificateIssued'
+};
+
+exports.Prisma.ProgressScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  videoId: 'videoId',
+  watchedSeconds: 'watchedSeconds',
+  completed: 'completed',
+  lastWatched: 'lastWatched'
+};
+
+exports.Prisma.AchievementScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  description: 'description',
+  imageUrl: 'imageUrl',
+  awardedAt: 'awardedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -185,7 +249,12 @@ exports.Prisma.ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  lecture: 'lecture'
+  Lecture: 'Lecture',
+  Course: 'Course',
+  Video: 'Video',
+  Enrollment: 'Enrollment',
+  Progress: 'Progress',
+  Achievement: 'Achievement'
 };
 
 /**
