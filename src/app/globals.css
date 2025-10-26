@@ -130,6 +130,42 @@
   }
 }
 
+/* Hide YouTube suggestions and end screen overlays */
+.ytp-pause-overlay,
+.ytp-scroll-min,
+.ytp-scroll-max,
+.ytp-endscreen-content,
+.ytp-ce-element,
+.ytp-cards-teaser,
+.ytp-show-cards-title {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Stabilize video container to prevent layout shifts */
+#youtube-player-container iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Optimize progress bar rendering with GPU acceleration */
+.progress-bar-fill {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Prevent scrollbar flickering */
+[data-radix-scroll-area-viewport] {
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable;
+}
+
 /* Added custom utility classes for brand colors */
 @layer utilities {
   .bg-brand-1 {

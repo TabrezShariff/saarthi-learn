@@ -77,39 +77,101 @@ model Verification {
   @@map("verification")
 }
 
-//models for feats
-
-// model Video {
-//   id            String    @id @map("_id")
-//   title         String
-//   description   String?
-//   fileUrl       String    // Filebase bucket address for the video
-//   uploadedAt    DateTime
-//   userId        String
-//   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-//   transcript    Transcript?
-//   isProcessed   Boolean   @default(false)
-
-//   @@map("video")
-// }
-
-// model Transcript {
-//   id            String    @id @map("_id")
-//   videoId       String    @unique
-//   video         Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
-//   fileUrl       String    // Filebase bucket address for transcript (PDF or text)
-//   previewText   String?   // Short preview or summary
-//   generatedAt   DateTime
-//   downloads     Int       @default(0)
-//   targetLanguage String   // User's native language (from session at signup)
-
-//   @@map("transcript")
-// }
-
-model lecture {
+model Lecture {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
-  videoUrl      String
   transcriptUrl String?
+  summary       String?
+  fileName      String?
+  fileSize      Int?
+  duration      Int? // in seconds
+  language      String   @default("hi")
+  status        String   @default("uploaded") // uploaded, processing, completed, error
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  userId        String? // if you want to associate with users
+
+  @@map("lecture")
+}
+
+// Course model (based on YouTube playlists)
+model Course {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  youtubeId   String // YouTube playlist ID
+  title       String
+  description String
+  instructor  String
+  imageUrl    String
+  category    String
+  language    String
+  level       String       @default("Beginner")
+  totalVideos Int
+  enrollments Enrollment[]
+  videos      Video[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([youtubeId])
+  @@map("course")
+}
+
+// Video model (individual lectures in a playlist)
+model Video {
+  id           String     @id @default(auto()) @map("_id") @db.ObjectId
+  youtubeId    String // YouTube video ID
+  title        String
+  description  String
+  duration     Int // in seconds
+  position     Int // position in playlist
+  thumbnailUrl String
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  courseId     String     @db.ObjectId
+  progress     Progress[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([youtubeId])
+  @@map("video")
+}
+
+// Track user enrollment in courses
+model Enrollment {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String // Reference to User model
+  courseId          String   @db.ObjectId
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  enrollmentDate    DateTime @default(now())
+  lastAccessDate    DateTime @default(now())
+  progress          Int      @default(0) // 0-100%
+  completed         Boolean  @default(false)
+  certificateIssued Boolean  @default(false)
+
+  @@unique([userId, courseId])
+  @@map("enrollment")
+}
+
+// Track video viewing progress
+model Progress {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String // Reference to User model
+  videoId        String   @db.ObjectId
+  video          Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  watchedSeconds Int      @default(0)
+  completed      Boolean  @default(false)
+  lastWatched    DateTime @default(now())
+
+  @@unique([userId, videoId])
+  @@map("progress")
+}
+
+// User achievements and rewards
+model Achievement {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String // Reference to User model
+  type        String // course_completion, streak, certification
+  title       String
+  description String
+  imageUrl    String?
+  awardedAt   DateTime @default(now())
+
+  @@map("achievement")
 }
