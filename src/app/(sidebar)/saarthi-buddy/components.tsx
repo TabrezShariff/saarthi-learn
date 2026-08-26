@@ -472,13 +472,6 @@ export function ChatInput({
         </Button>
       </div>
 
-      <div className="mt-2 flex items-center justify-center">
-        <p className="text-xs text-gray-500 flex items-center gap-1">
-          <Sparkles className="h-3 w-3" />
-          Powered by Google Gemini AI
-        </p>
-      </div>
-
       <input
         ref={fileInputRef}
         type="file"
